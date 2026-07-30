@@ -7,6 +7,11 @@ def test() -> None:
     print(result)
     print("")
 
+    result = get_files_info("calculator", "pkg")
+    print("Result for 'pkg' directory:")
+    print(result)
+    print("")
+
     result = get_files_info("calculator", "/bin")
     print("Result for '/bin' directory:")
     print(result)
@@ -17,9 +22,11 @@ def test() -> None:
     print(result)
     print("")
 
+    """
     result = get_files_info("calculator", "main.py")
     print("Result for 'main.py':")
     print(result)
+    """
 
 if __name__ == "__main__":
     test()
