@@ -29,13 +29,13 @@ def run_python_file(
         )
 
         if res.returncode != 0:
-            return f'Process exited with code {res.returncode}'
+            output += f'Process exited with code {res.returncode}\n'
 
         if not res.stdout and not res.stderr:
-            return "No output produced"
-        elif res.stdout:
+            output += "No output produced\n"
+        if res.stdout:
             output += f'STDOUT: {res.stdout}'
-        else:
+        if res.stderr:
             output += f'STDERR: {res.stderr}'
         
         return output
