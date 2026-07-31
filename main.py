@@ -1,10 +1,12 @@
 import os
 import argparse
+import json
 
 from dotenv import load_dotenv
 from openai import OpenAI
 
 from prompts import system_prompt
+from call_function import available_functions
 
 
 def main():
@@ -25,7 +27,7 @@ def main():
 
     msgs = [
             {"role": "system", "content": system_prompt},
-            {"role": "user", "content": args.user_prompt}
+            {"role": "user", "content": args.user_prompt},
     ]
     generate_content(client, msgs, args.verbose)
 
@@ -33,17 +35,27 @@ def generate_content(client: OpenAI, messages: list, verbose: bool = False) -> N
     response = client.chat.completions.create(
         model="openrouter/free",
         messages=messages,
+        tools=available_functions,
     )
 
     if not response.usage:
         raise RuntimeError("API respnose appears to be malformed")
 
     if verbose:
-        print(f"User prompt: {messages[-1]["content"]}")
-        print(f"Prompt tokens: {response.usage.prompt_tokens}")
-        print(f"Response tokens: {response.usage.completion_tokens}")
-    print("Response:")
-    print(response.choices[0].message.content)
+        print("Prompt tokens:", response.usage.prompt_tokens)
+        print("Response tokens:", response.usage.completion_tokens)
+        
+    msg = response.choices[0].message
+    if not msg.tool_calls:
+        print("Response:")
+        print(msg.content)
+        return
+
+    for tool_call in msg.tool_calls:
+        if tool_call.type != "function":
+            continue
+        function_args = json.loads(tool_call.function.arguments or "{}")
+        print(f"Calling function: {tool_call.function.name}({function_args})")
 
 if __name__ == "__main__":
     main()
