@@ -17,3 +17,24 @@ def write_file(working_directory: str, file_path: str, content: str) -> str:
     except Exception as e:
         return f'Error writing to file "{file_path}": {e}'
 
+schema_write_file = {
+    "type": "function",
+    "function": {
+        "name": "write_file",
+        "description": "Write text content to a given file within the working directory (overwriting if the file exists)",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "file_path": {
+                    "type": "string",
+                    "description": "File path write content to, relative to the working directory"
+                },
+                "content": {
+                    "type": "string",
+                    "description": "Content to write to file"
+                }
+            },
+            "required": ["file_path", "content"],
+        },
+    },
+}
